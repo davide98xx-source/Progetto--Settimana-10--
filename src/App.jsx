@@ -1,122 +1,123 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useState, useRef } from "react";
+import { FaWind, FaTemperatureHigh } from "react-icons/fa";
+import { PiCloudRainFill } from "react-icons/pi";
+import { RiWaterPercentFill } from "react-icons/ri";
+import Header from "./components/Header";
+import CardMeteo from "./components/CardMeteo";
+import { cercaMeteo } from "./api/meteo";
+import "./App.css";
+
+const STORAGE_KEY = "ultimeCitta";
+const MAX_CITTA = 5;
+
+function caricaCitta() {
+  try {
+    const salvate = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    return Array.isArray(salvate) ? salvate.slice(0, MAX_CITTA) : [];
+  } catch {
+    // localStorage non disponibile o JSON non valido: si riparte da zero
+    return [];
+  }
+}
+
+// mostra "N/D" se l'API non fornisce il dato
+function mostra(valore, unita) {
+  return valore == null ? "N/D" : `${valore}${unita}`;
+}
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [meteo, setMeteo] = useState(null);
+  const [caricamento, setCaricamento] = useState(false);
+  const [errore, setErrore] = useState("");
+  const [ultimeCitta, setUltimeCitta] = useState(caricaCitta);
+  const ultimaRichiesta = useRef(0);
+
+  const handleSearch = async (nome) => {
+    const idRichiesta = ++ultimaRichiesta.current;
+    setCaricamento(true);
+    setErrore("");
+
+    try {
+      const dati = await cercaMeteo(nome);
+      // ignora risposte vecchie se nel frattempo è partita un'altra ricerca
+      if (idRichiesta !== ultimaRichiesta.current) return;
+
+      setMeteo(dati);
+
+      // la città trovata va in testa, senza duplicati, massimo 5
+      const aggiornate = [
+        dati.citta,
+        ...ultimeCitta.filter(
+          (c) => c.toLowerCase() !== dati.citta.toLowerCase(),
+        ),
+      ].slice(0, MAX_CITTA);
+      setUltimeCitta(aggiornate);
+
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(aggiornate));
+      } catch {
+        // se il salvataggio fallisce l'app continua a funzionare
+      }
+    } catch (err) {
+      if (idRichiesta !== ultimaRichiesta.current) return;
+      setErrore(err.message);
+    } finally {
+      if (idRichiesta === ultimaRichiesta.current) setCaricamento(false);
+    }
+  };
 
   return (
     <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+      <Header ultimeCitta={ultimeCitta} onSearch={handleSearch} />
+      <main className="contenuto">
+        {caricamento && <p className="messaggio">Caricamento…</p>}
+        {errore && <p className="messaggio messaggio--errore">{errore}</p>}
+        {!meteo && !caricamento && !errore && (
+          <p className="messaggio">Cerca una città per vedere il meteo.</p>
+        )}
 
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
+        {meteo && (
+          <>
+            <h1 className="titolo-citta">
+              {meteo.citta}
+              {meteo.paese ? `, ${meteo.paese}` : ""}
+            </h1>
+            <p className="ora-ricerca">Ricerca alle {meteo.oraRicerca}</p>
+            <p className="condizione">{meteo.condizione}</p>
+            <div className="griglia-meteo">
+              <CardMeteo
+                icona={<FaWind />}
+                titolo="Vento"
+                valore={mostra(meteo.vento, " km/h")}
+              />
+              <CardMeteo
+                icona={<PiCloudRainFill />}
+                titolo="Probabilità di Pioggia"
+                valore={mostra(meteo.probPioggia, "%")}
+              />
+              <CardMeteo
+                icona={<FaTemperatureHigh />}
+                titolo="Temperatura"
+                valore={mostra(meteo.temperatura, "°C")}
+              >
+                <p>
+                  Max: {mostra(meteo.tempMax, "°C")} alle {meteo.orarioMax}
+                </p>
+                <p>
+                  Min: {mostra(meteo.tempMin, "°C")} alle {meteo.orarioMin}
+                </p>
+              </CardMeteo>
+              <CardMeteo
+                icona={<RiWaterPercentFill />}
+                titolo="Umidità"
+                valore={mostra(meteo.umidita, "%")}
+              />
+            </div>
+          </>
+        )}
+      </main>
     </>
-  )
+  );
 }
 
-export default App
+export default App;

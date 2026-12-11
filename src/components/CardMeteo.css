@@ -1,0 +1,30 @@
+.card-meteo {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem;
+  background: #ffffff;
+  border: 1px solid #d5e1ec;
+  border-radius: 0.75rem;
+  font-weight: 700;
+}
+
+.card-meteo__icona {
+  display: flex;
+  flex-shrink: 0;
+  font-size: 2.25rem;
+  color: #f2a33a;
+}
+
+.card-meteo__testo p {
+  margin: 0;
+}
+
+.card-meteo__testo p:first-child {
+  font-size: 0.9rem;
+  color: #4a6178;
+}
+
+.card-meteo__testo p:nth-child(2) {
+  font-size: 1.5rem;
+}

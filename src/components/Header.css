@@ -1,0 +1,149 @@
+.header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1.25rem 2rem;
+  padding: 1rem 1.5rem;
+  background: #ffffff;
+  border-bottom: 1px solid #d5e1ec;
+}
+
+/* Calendario + data odierna */
+.header__date {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.calendario {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 3.5rem;
+  border: 1px solid #d5e1ec;
+  border-radius: 0.5rem;
+  overflow: hidden;
+  text-align: center;
+  line-height: 1;
+}
+
+.calendario__mese {
+  width: 100%;
+  padding: 0.25rem 0;
+  background: #f2a33a;
+  color: #14293d;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.calendario__giorno {
+  padding: 0.4rem 0 0.45rem;
+  color: #14293d;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.header__date-testo {
+  display: flex;
+  flex-direction: column;
+  color: #14293d;
+}
+
+.header__giorno-settimana {
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.header__data-completa {
+  font-size: 0.875rem;
+  color: #4a6178;
+}
+
+/* Barra di ricerca */
+.ricerca {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 14rem;
+  padding: 0.5rem 0.9rem;
+  background: #eef4fa;
+  border: 1px solid #d5e1ec;
+  border-radius: 999px;
+}
+
+.ricerca:focus-within {
+  border-color: #14293d;
+  outline: 2px solid #f2a33a;
+  outline-offset: 2px;
+}
+
+.ricerca__icona {
+  flex-shrink: 0;
+  font-size: 1.4rem;
+  color: #14293d;
+}
+
+.ricerca__input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: #14293d;
+  font: inherit;
+  outline: none;
+}
+
+.ricerca__input::placeholder {
+  color: #6b8196;
+}
+
+/* Ultime 5 città */
+.recenti {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.recenti__titolo {
+  font-size: 0.875rem;
+  color: #4a6178;
+}
+
+.recenti__lista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.recenti__chip {
+  padding: 0.35rem 0.8rem;
+  border: 1px solid #d5e1ec;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #14293d;
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.recenti__chip:hover {
+  background: #eef4fa;
+  border-color: #14293d;
+}
+
+.recenti__chip:focus-visible {
+  outline: 2px solid #f2a33a;
+  outline-offset: 2px;
+}
+
+@media (max-width: 700px) {
+  .header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

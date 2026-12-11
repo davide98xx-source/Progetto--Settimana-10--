@@ -1,0 +1,33 @@
+.not-found {
+  padding-top: 3rem;
+  text-align: center;
+}
+
+.not-found__codice {
+  margin: 0;
+  font-size: 5rem;
+  font-weight: 700;
+  line-height: 1;
+  color: #f2a33a;
+}
+
+.not-found__titolo {
+  margin: 0.5rem 0;
+  font-size: 1.75rem;
+}
+
+.not-found__link {
+  display: inline-block;
+  margin-top: 1rem;
+  padding: 0.5rem 1.25rem;
+  border-radius: 999px;
+  background: #14293d;
+  color: #ffffff;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.not-found__link:focus-visible {
+  outline: 2px solid #f2a33a;
+  outline-offset: 2px;
+}

@@ -1,5 +1,11 @@
 const GEO_URL = "https://geocoding-api.open-meteo.com/v1/search";
 const METEO_URL = "https://api.open-meteo.com/v1/forecast";
+export class CittaNonTrovataError extends Error {
+  constructor(nomeCitta) {
+    super(`Città "${nomeCitta}" non trovata`);
+    this.name = "CittaNonTrovataError";
+  }
+}
 
 // codici meteo di Open-Meteo tradotti in italiano
 const DESCRIZIONI_METEO = {
@@ -57,8 +63,8 @@ export async function cercaMeteo(nomeCitta) {
   if (!geoRes.ok) throw new Error("Errore nella ricerca della città");
 
   const geo = await geoRes.json();
-  if (!geo.results || geo.results.length === 0) {
-    throw new Error(`Città "${nomeCitta}" non trovata`);
+   if (!geo.results || geo.results.length === 0) {
+    throw new CittaNonTrovataError(nomeCitta);
   }
   const { name, country, latitude, longitude } = geo.results[0];
 

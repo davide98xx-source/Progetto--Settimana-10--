@@ -1,0 +1,81 @@
+.sidebar-voli {
+  padding: 1.25rem;
+  background: #ffffff;
+  border: 1px solid #d5e1ec;
+  border-radius: 0.75rem;
+}
+
+.sidebar-voli__titolo {
+  margin: 0 0 1rem;
+  font-size: 1.25rem;
+}
+
+.voli-sezione + .voli-sezione {
+  margin-top: 1.5rem;
+}
+
+.voli-sezione__titolo {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+
+.voli-sezione__titolo svg {
+  font-size: 1.2rem;
+  color: #f2a33a;
+}
+
+.voli-lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.volo {
+  display: flex;
+  gap: 0.75rem;
+  padding: 0.6rem 0;
+  border-top: 1px solid #e3ecf4;
+}
+
+.volo__orario {
+  display: flex;
+  flex-direction: column;
+  min-width: 3.25rem;
+  font-weight: 700;
+}
+
+.volo__orario small {
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: #6b8196;
+}
+
+.volo__dettagli {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-size: 0.875rem;
+}
+
+.volo__numero {
+  font-weight: 600;
+}
+
+.volo__rotta {
+  color: #4a6178;
+  overflow-wrap: anywhere;
+}
+
+.volo__ritardo {
+  font-weight: 600;
+  color: #b3261e;
+}
+
+.voli-vuoto {
+  margin: 0;
+  font-size: 0.875rem;
+  color: #4a6178;
+}

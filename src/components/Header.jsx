@@ -2,7 +2,7 @@ import { useState } from "react";
 import { CiSearch } from "react-icons/ci";
 import "./Header.css";
 
-function Header({ ultimeCitta, onSearch }) {
+function Header({ ultimeCitta, onSearch, prossimiGiorni, onToggleGiorni }) {
   const [query, setQuery] = useState("");
 
   const oggi = new Date();
@@ -68,6 +68,16 @@ function Header({ ultimeCitta, onSearch }) {
           </ul>
         </nav>
       )}
+            <h3 className="giorni-titolo">
+        <button
+          type="button"
+          className={`giorni-toggle${prossimiGiorni ? " giorni-toggle--attivo" : ""}`}
+          aria-pressed={prossimiGiorni}
+          onClick={onToggleGiorni}
+        >
+          Prossimi giorni
+        </button>
+      </h3>
     </header>
   );
 }

@@ -1,5 +1,7 @@
 const GEO_URL = "https://geocoding-api.open-meteo.com/v1/search";
 const METEO_URL = "https://api.open-meteo.com/v1/forecast";
+const GIORNI_PREVISIONE = 7; // oggi + 6 giorni successivi
+
 export class CittaNonTrovataError extends Error {
   constructor(nomeCitta) {
     super(`Città "${nomeCitta}" non trovata`);
@@ -55,44 +57,63 @@ function trovaEstremo(temperature, orari, èMigliore) {
   };
 }
 
+function media(valori) {
+  const validi = valori.filter((v) => v != null);
+  if (validi.length === 0) return null;
+  return Math.round(validi.reduce((somma, v) => somma + v, 0) / validi.length);
+}
+
 export async function cercaMeteo(nomeCitta) {
   // 1. da nome città a coordinate
   const geoRes = await fetch(
-    `${GEO_URL}?name=${encodeURIComponent(nomeCitta)}&count=1&language=it`,
+    `${GEO_URL}?name=${encodeURIComponent(nomeCitta)}&count=1&language=it`
   );
   if (!geoRes.ok) throw new Error("Errore nella ricerca della città");
 
   const geo = await geoRes.json();
-   if (!geo.results || geo.results.length === 0) {
+  if (!geo.results || geo.results.length === 0) {
     throw new CittaNonTrovataError(nomeCitta);
   }
   const { name, country, latitude, longitude } = geo.results[0];
 
-  // 2. da coordinate a dati meteo
+  // 2. da coordinate a dati meteo (oggi + prossimi giorni)
   const params = new URLSearchParams({
     latitude,
     longitude,
     current: "temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code",
-    hourly: "temperature_2m",
-    daily: "precipitation_probability_max",
+    hourly: "temperature_2m,relative_humidity_2m",
+    daily: "weather_code,precipitation_probability_max,wind_speed_10m_max",
     timezone: "auto",
-    forecast_days: 1,
+    forecast_days: GIORNI_PREVISIONE,
   });
   const meteoRes = await fetch(`${METEO_URL}?${params}`);
   if (!meteoRes.ok) throw new Error("Errore nel recupero dei dati meteo");
 
   const dati = await meteoRes.json();
 
-  const massima = trovaEstremo(
-    dati.hourly.temperature_2m,
-    dati.hourly.time,
-    (a, b) => a > b,
-  );
-  const minima = trovaEstremo(
-    dati.hourly.temperature_2m,
-    dati.hourly.time,
-    (a, b) => a < b,
-  );
+  // un oggetto per ogni giorno: i dati orari sono 24 valori per giorno
+  const giorni = dati.daily.time.map((data, i) => {
+    const inizio = i * 24;
+    const fine = inizio + 24;
+    const temperature = dati.hourly.temperature_2m.slice(inizio, fine);
+    const orari = dati.hourly.time.slice(inizio, fine);
+    const massima = trovaEstremo(temperature, orari, (a, b) => a > b);
+    const minima = trovaEstremo(temperature, orari, (a, b) => a < b);
+
+    return {
+      data, // "2026-12-12"
+      condizione: descriviMeteo(dati.daily.weather_code[i]),
+      probPioggia: dati.daily.precipitation_probability_max[i],
+      ventoMax: dati.daily.wind_speed_10m_max[i],
+      tempMax: massima.valore,
+      orarioMax: massima.orario,
+      tempMin: minima.valore,
+      orarioMin: minima.orario,
+      umiditaMedia: media(dati.hourly.relative_humidity_2m.slice(inizio, fine)),
+    };
+  });
+
+  const oggi = giorni[0];
 
   return {
     citta: name,
@@ -105,10 +126,11 @@ export async function cercaMeteo(nomeCitta) {
     temperatura: dati.current.temperature_2m,
     umidita: dati.current.relative_humidity_2m,
     vento: dati.current.wind_speed_10m, // km/h
-    probPioggia: dati.daily.precipitation_probability_max[0],
-    tempMax: massima.valore,
-    orarioMax: massima.orario,
-    tempMin: minima.valore,
-    orarioMin: minima.orario,
+    probPioggia: oggi.probPioggia,
+    tempMax: oggi.tempMax,
+    orarioMax: oggi.orarioMax,
+    tempMin: oggi.tempMin,
+    orarioMin: oggi.orarioMin,
+    giorni: giorni.slice(1), // solo i giorni dopo oggi
   };
 }
